@@ -144,3 +144,7 @@ dialog .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-t
 .snow{position:absolute!important;inset:0!important;pointer-events:none;overflow:hidden}.snow i{position:absolute;top:-10px;width:var(--w);height:var(--w);border-radius:50%;background:#fff;opacity:.85;animation:snow linear infinite}
 @keyframes snow{to{transform:translate(18px,310px)}}
 @media(prefers-reduced-motion:reduce){.snow{display:none}}
+
+/* December 22 crossword surprise */
+.fling{position:fixed;inset:0;z-index:99;pointer-events:none;overflow:hidden}.fling img{position:absolute;left:50%;top:50%;height:62vh;will-change:transform;filter:drop-shadow(0 6px 10px rgba(70,16,47,.35))}
+.xw small .tiny{display:block;height:min(7.2vw,34px);margin:-1px 0 0 -2px}.clues .tiny{height:34px;vertical-align:middle}

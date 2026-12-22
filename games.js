@@ -80,9 +80,12 @@ const Search = {
 const Cross = {
   id: 'cross', name: 'Criss-Cross', art: art('star', '#ff9b54', '#c4471f'), c: '#b0122f', s: '#730620', d: 'Muppets, parks, shells and sparkle',
   rule: 'Tap a square to start typing. Tap it again to switch between across and down.',
-  side: true, make: makeCross, init: p => ({ f: p.g.map(() => '') }), solved: p => ({ f: p.g.slice() }),
+  side: true, make: d => d === FLING ? flingCross(makeCross(d)) : makeCross(d), init: p => ({ f: p.g.map(() => '') }), solved: p => ({ f: p.g.slice() }),
   mount(a, b, c) {
-    const { p } = c; let en = p.e[0], cell = en.cells[0], wrong = new Set();
+    const { p } = c; let en = p.e[0], cell = en.cells[0], wrong = new Set(), flying = false;
+    if (p.old && c.st.f.length !== p.g.length) c.st = { f: p.g.map((l, i) => l && l === p.old[i] ? c.st.f[i] || '' : '') };
+    const roy = p.old && p.e.find(e => e.w === FLUNG), tiny = () => { if (!roy) return; G.querySelector(`[data-i="${roy.at}"] small`).innerHTML = flingArt; const b1 = b.querySelector(`[data-e="${p.e.indexOf(roy)}"]`); b1.innerHTML = b1.innerHTML.replace(/^\d+\./, flingArt); };
+    const launch = () => { if (!roy || flying || c.flung() || !roy.cells.every(i => c.st.f[i] === p.g[i])) return false; flying = true; c.flung(1); fling(() => { flying = false; if (G.isConnected) { tiny(); draw(); } if (p.g.every((x, i) => x === c.st.f[i])) c.win(); }); return true; };
     const G = el('div', p.g.map((l, i) => l ? `<button data-i="${i}">${p.num[i] ? `<small>${p.num[i]}</small>` : ''}<span></span></button>` : '<span class="x"></span>').join(''), 'grid xw'); G.style.gridTemplateColumns = `repeat(${p.w},minmax(0,1fr))`;
     const N = el('div', '<button aria-label="Previous clue">‹</button><p></p><button aria-label="Next clue">›</button>', 'now-clue');
     const K = el('div', ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM<'].map(r => '<div>' + [...r].map(k => `<button data-k="${k}" ${k === '<' ? 'class="w" aria-label="Delete"' : ''}>${k === '<' ? '⌫' : k}</button>`).join('') + '</div>').join(''), 'keys');
@@ -91,20 +94,22 @@ const Cross = {
     const go = (e, at) => { en = e; cell = at ?? e.cells.find(i => !c.st.f[i]) ?? e.cells[0]; draw(); };
     const step = d => { const i = p.e.indexOf(en); go(p.e[(i + d + p.e.length) % p.e.length]); };
     const type = l => {
-      if (c.locked) return; const f = c.st.f; c.push(); wrong.clear(); let k = en.cells.indexOf(cell);
+      if (c.locked || flying) return; const f = c.st.f; c.push(); wrong.clear(); let k = en.cells.indexOf(cell);
       if (!l) { if (!f[cell] && k) cell = en.cells[k - 1]; f[cell] = ''; }
       else { f[cell] = l; ding(500, .03); const nx = en.cells.slice(k + 1).find(i => !f[i]) ?? en.cells[k + 1]; if (en.cells.every(i => f[i])) { const u = p.e.slice(p.e.indexOf(en) + 1).concat(p.e).find(e => e.cells.some(i => !f[i])); if (k === en.cells.length - 1 && u) { en = u; cell = u.cells.find(i => !f[i]); } else if (nx != null) cell = nx; } else cell = nx ?? en.cells.find(i => !f[i]); }
-      c.save(); draw(); if (p.g.every((x, i) => x === f[i])) c.win(); else if (l && p.g.every((x, i) => !x || f[i])) toast('Full, but something is off. Try Check.');
+      c.save(); draw(); if (launch()) return; if (p.g.every((x, i) => x === f[i])) c.win(); else if (l && p.g.every((x, i) => !x || f[i])) toast('Full, but something is off. Try Check.');
     };
     const draw = () => {
       pad2(G).forEach((x, i) => { if (!p.g[i]) return; x.className = (i === cell ? 'sel' : en.cells.includes(i) ? 'in' : '') + (wrong.has(i) ? ' bad' : ''); x.lastChild.textContent = c.st.f[i]; x.ariaLabel = `Row ${(i / p.w | 0) + 1}, column ${i % p.w + 1}, ${c.st.f[i] || 'empty'}`; });
       N.children[1].textContent = `${en.n} ${en.dn ? 'down' : 'across'}: ${en.c}`;
       b.querySelectorAll('[data-e]').forEach(x => { const e = p.e[x.dataset.e]; x.className = (e === en ? 'on' : '') + (e.cells.every(i => c.st.f[i]) ? ' fin' : ''); });
     };
+    if (roy && !c.flung()) flingLoad();
+    if (roy) c.flung() ? tiny() : setTimeout(() => G.isConnected && launch(), 900);
     G.onclick = v => { const x = v.target.closest('button'); if (!x) return; const i = +x.dataset.i, o = p.e.filter(e => e.cells.includes(i)); if (i === cell && o.length > 1) en = o.find(e => e !== en); else if (!o.includes(en)) en = o[0]; cell = i; draw(); };
     N.children[0].onclick = () => step(-1); N.children[2].onclick = () => step(1);
     K.onclick = v => { const k = v.target.dataset.k; if (k) type(k === '<' ? '' : k); };
-    b.onclick = v => { const e = v.target.dataset.e; if (e != null) { go(p.e[e]); sheet(false); } };
+    b.onclick = v => { const e = v.target.closest('[data-e]')?.dataset.e; if (e != null) { go(p.e[e]); sheet(false); } };
     return {
       draw, key(e) {
         if (/^[a-z]$/i.test(e.key)) { type(e.key.toUpperCase()); return true; } if (e.key === 'Backspace') { type(''); return true; }

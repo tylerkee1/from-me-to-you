@@ -79,7 +79,7 @@ function play(g) {
   const stack = [];
   const c = {
     p, foot: el('div', '', 'foot'), locked: !!r.done, st: r.done ? g.solved(p) : r.st || g.init(p),
-    push() { stack.push(JSON.stringify(c.st)); if (stack.length > 200) stack.shift(); }, save() { r.st = c.st; persist(); },
+    push() { stack.push(JSON.stringify(c.st)); if (stack.length > 200) stack.shift(); }, save() { r.st = c.st; persist(); }, flung(x) { if (x) { r.flung = 1; persist(); } return r.flung; },
     win() {
       if (c.locked) return; c.locked = true; const b4 = doneOn(D).length; r.done = today(); delete r.st; persist(); const n = b4 + 1, T = treasures(), nx = GAMES.map(skin).find(x => !rec(D, x.id)?.done);
       const k = n === 3 ? 'shell' : n === 5 ? 'gem' : null, t = k && TREASURES[k][T[k] - 1];
