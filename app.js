@@ -31,6 +31,7 @@ const modal = h => { dlg.innerHTML = '<div class="edge"></div>' + h; if (!dlg.op
 dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
 const BACK = '<svg class="art" viewBox="0 0 24 24"><path d="M15 4L7 12l8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches, phone = /iPhone|iPad|Android/.test(navigator.userAgent);
+const money = n => '$' + Math.floor(n).toLocaleString('en-US');
 const goTo = h => { dlg.open && dlg.close(); if (location.hash.slice(1) === h) route(); else location.hash = h; };
 
 /* home */
@@ -45,7 +46,7 @@ function openNote(n) {
   dlg.querySelector('.letter').textContent = n.text; dlg.querySelector('.sign').textContent = n.sign || '';
 }
 function home() {
-  const K = streaks(), D = doneOn(day), T = treasures(), isT = day === today(), L = D.length;
+  const K = streaks(), D = doneOn(day), T = treasures(), isT = day === today(), L = D.length, slot = SPINS.load(), P = SPINS.count(S.days, slot), bank = (slot.bal || 0) + (slot.owed || 0);
   const next = L < 3 ? `${3 - L} more ${L === 2 ? 'win' : 'wins'} for a shell` : L < 5 ? `${5 - L} more ${L === 4 ? 'win' : 'wins'} for a gem` : 'Shell and gem both earned';
   const box = Object.entries(TREASURES).flatMap(([k, a]) => a.map((x, i) => ({ k, i, x, on: i < T[k] })));
   const start = plus(today(), -27), blanks = wday(start);
@@ -54,8 +55,8 @@ function home() {
   <div class="stats"><span><b>${K.n}</b>day streak</span><button id="sp"><i>${art('pearl')}</i><b>${K.spare}</b>spare</button><span><b>${T.shell + T.gem}</b>treasures</span></div>${K.saved ? '<p class="saved">A spare pearl saved your streak yesterday.</p>' : ''}
   <div class="own">${isT ? '' : '<button class="link" id="back">Back to today</button>'}<button class="link" id="towrite" ${owner ? '' : 'hidden'}>Write notes</button></div>
   <section class="tiles" aria-label="Games">${GAMES.map(g => { const r = rec(day, g.id); return `<button class="tile" data-g="${g.id}" style="--c:${g.c};--s:${g.s};${g.t ? `--t:${g.t}` : ''}"><span>${g.art}</span><span><h2>${g.name}</h2><small>${g.d}</small><em class="${r?.done ? 'ok' : ''}">${r?.done ? (S.noclock ? 'Solved' : 'Solved ' + clock(r.t)) : r?.st ? 'Keep going' : 'Play'}</em></span></button>`; }).join('')}
-  <div class="tile sum" style="--c:var(--card);--s:var(--line);--t:var(--ink)"><span>${art('moon', '#fff0e0', '#b8542e')}</span><span><h2>${L} of 5 strung</h2><small>${next}</small></span></div></section></div>
-  <div class="edge"></div><section class="box"><div class="wrap"><h2>Treasure box</h2><p>Three wins in a day earns a shell. All five earns a gemstone. Your best streak is ${K.best}.</p><div class="g">${box.map((t, i) => `<button data-t="${i}" class="${t.on ? '' : 'no'}" aria-label="${t.on ? t.x[0] : 'Undiscovered ' + t.k}">${art(t.x[1], t.x[2], t.x[3])}</button>`).join('')}</div></div></section><div class="edge"></div>
+  <a class="tile sum pick" href="slot.html" style="--c:var(--card);--s:var(--line);--t:var(--ink)"><span>${PICKLE}</span><span><h2>Minnow Madness</h2>${bank || !(P.spins || P.wheels) ? `<small>${bank ? money(bank) : 'Win a puzzle to spin'}</small>` : ''}<em class="${P.spins || P.wheels ? 'go' : ''}">${P.wheels ? 'Prize wheel!' : P.spins ? `${P.spins} ${P.spins > 1 ? 'spins' : 'spin'}` : bank ? 'No spins left' : 'Meet Pickle'}</em></span></a></section></div>
+  <div class="edge"></div><section class="box"><div class="wrap"><h2>Treasure box</h2><p>Three wins in a day earns a shell. All five earns a gemstone. ${next}. Your best streak is ${K.best}.</p><div class="g">${box.map((t, i) => `<button data-t="${i}" class="${t.on ? '' : 'no'}" aria-label="${t.on ? t.x[0] : 'Undiscovered ' + t.k}">${art(t.x[1], t.x[2], t.x[3])}</button>`).join('')}</div></div></section><div class="edge"></div>
   <section class="cal"><div class="wrap"><h2>Past four weeks</h2><p>Missed one? Play it any time. Only same-day wins count toward the streak.</p><div class="g">${'Sun Mon Tue Wed Thu Fri Sat'.split(' ').map(x => `<span>${x}</span>`).join('')}${'<span></span>'.repeat(blanks)}${[...Array(28)].map((_, i) => { const d = plus(start, i), n = doneOn(d).length; return `<button data-d="${d}" class="${d === day ? 'now' : ''}" aria-label="${nice(d)}, ${n} of 5 solved">${dt(d).getDate()}<i>${[0, 1, 2, 3, 4].map(k => `<s class="${k < n ? 'on' : ''}"></s>`).join('')}</i></button>`; }).join('')}</div>
   <p style="margin-top:20px"><button class="b alt" id="mute">${S.mute ? 'Turn sounds on' : 'Turn sounds off'}</button></p></div></section>`;
   app.onclick = e => {
@@ -83,8 +84,8 @@ function play(g) {
       [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => ding(f, .09), i * 110));
       setTimeout(() => {
         const K = streaks();
-        modal(`<svg class="neck" viewBox="0 156 400 104" role="img" aria-label="${n} of 5 charms on your necklace">${strand(doneOn(D), 164, g.id)}</svg>${t ? `<div class="big">${art(t[1], t[2], t[3])}</div>` : ''}<h2>${t ? `You found a ${k}!` : ['Gorgeous!', 'Dazzling!', 'So shiny!', 'What a gem!'][n % 4]}</h2>${t ? `<p><b>${t[0]}.</b> ${t[4]}</p>` : ''}<p>${S.noclock ? 'Solved' : 'Solved in ' + clock(r.t)}${r.h ? ` with ${r.h} ${r.h > 1 ? 'hints' : 'hint'}` : ', no hints'}.${D === today() ? ` ${K.n} day streak.` : ''}</p>${D === today() && n === 1 && K.earned ? '<p><b>You earned a spare pearl.</b> It will save your streak if you miss a day.</p>' : ''}<div class="row">${nx ? `<button class="b" id="nx">Next: ${nx.name}</button>` : ''}<button class="b ${nx ? 'alt' : ''}" id="hm">Back to my cake</button></div>`);
-        confetti(); if (nx) $('#nx').onclick = () => goTo(nx.id); $('#hm').onclick = () => goTo('');
+        modal(`<svg class="neck" viewBox="0 156 400 104" role="img" aria-label="${n} of 5 charms on your necklace">${strand(doneOn(D), 164, g.id)}</svg>${t ? `<div class="big">${art(t[1], t[2], t[3])}</div>` : ''}<h2>${t ? `You found a ${k}!` : ['Gorgeous!', 'Dazzling!', 'So shiny!', 'What a gem!'][n % 4]}</h2>${t ? `<p><b>${t[0]}.</b> ${t[4]}</p>` : ''}<p>${S.noclock ? 'Solved' : 'Solved in ' + clock(r.t)}${r.h ? ` with ${r.h} ${r.h > 1 ? 'hints' : 'hint'}` : ', no hints'}.${D === today() ? ` ${K.n} day streak.` : ''}</p>${D === today() && n === 1 && K.earned ? '<p><b>You earned a spare pearl.</b> It will save your streak if you miss a day.</p>' : ''}${D === today() ? `<p class="spun"><span>${PICKLE}</span><b>${SPINS.count(S.days, {}).wonOn(D) === 5 ? `+${SPINS.EACH + SPINS.ALL} spins and the prize wheel!` : `+${SPINS.EACH} spins with Pickle`}</b></p>` : ''}<div class="row">${nx ? `<button class="b" id="nx">Next: ${nx.name}</button>` : D === today() ? '<button class="b" id="sl">Spin the prize wheel</button>' : ''}<button class="b ${nx || D === today() ? 'alt' : ''}" id="hm">Back to my cake</button></div>`);
+        confetti(); if (nx) $('#nx').onclick = () => goTo(nx.id); if ($('#sl')) $('#sl').onclick = () => location.href = 'slot.html'; $('#hm').onclick = () => goTo('');
       }, 450); bar(); face();
     }
   };
@@ -144,7 +145,7 @@ function route() {
 }
 addEventListener('hashchange', route);
 document.addEventListener('visibilitychange', () => { if (document.hidden) return persist(); const t = today(); if (t !== was) { if (day === was && !cur && location.hash.slice(1) !== 'notes') { day = t; loadNote(t); route(); } was = t; } });
-addEventListener('pagehide', persist);
+addEventListener('pagehide', persist); addEventListener('pageshow', e => { if (e.persisted) { if (!cur && !location.hash) home(); } });
 
 /* the daily note: fetched locked, opened here with the passcode */
 async function loadNote(d, fresh) {

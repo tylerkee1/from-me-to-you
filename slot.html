@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Pickle's Minnow Madness</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#2a0b4d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet" crossorigin>
+<link rel="stylesheet" href="slot.css"></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <linearGradient id="gFish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe9f7"/><stop offset=".55" stop-color="#8cc3e0"/><stop offset="1" stop-color="#4f8db3"/></linearGradient>
+ <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset=".5" stop-color="#f7c948"/><stop offset="1" stop-color="#c88a00"/></linearGradient>
+ <radialGradient id="gBell" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#f2b81d"/><stop offset="1" stop-color="#a86d00"/></radialGradient>
+ <radialGradient id="gGlobe" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".6" stop-color="#d9eef7" stop-opacity=".45"/><stop offset="1" stop-color="#9cc9dc" stop-opacity=".6"/></radialGradient>
+<linearGradient id="gRing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c0"/><stop offset=".35" stop-color="#ffc93a"/><stop offset=".6" stop-color="#b87700"/><stop offset="1" stop-color="#ffe27a"/></linearGradient>
+ <radialGradient id="gDisk" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#7ff6ff"/><stop offset=".45" stop-color="#1d8fe8"/><stop offset="1" stop-color="#0a2f8a"/></radialGradient>
+ <linearGradient id="gFishHot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4ffff"/><stop offset=".4" stop-color="#8ff8ff"/><stop offset=".75" stop-color="#22c6f0"/><stop offset="1" stop-color="#0d7fd0"/></linearGradient>
+ <linearGradient id="gRingGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ffc0ec"/><stop offset=".55" stop-color="#a8f0ff"/><stop offset=".8" stop-color="#fff39a"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+ <radialGradient id="gDiskGold" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#fffbe0"/><stop offset=".5" stop-color="#ffb000"/><stop offset="1" stop-color="#8a4a00"/></radialGradient>
+</defs></svg>
+
+<div class="rays"></div>
+<div class="wrap">
+ <a class="home" href="./" aria-label="Back to the puzzles"><svg viewBox="0 0 24 24"><path d="M15 4L7 12l8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+ <div class="cab" id="cab">
+  <div class="hero" id="hero"></div>
+  <div class="bubble" id="bubble">Mrrp!</div>
+  <div class="inner">
+  <div class="marquee">
+   <h1><small>Pickle's</small>Minnow <span>Madness</span></h1>
+   <div class="sub">3 minnows start the bonus · 2 chicken wings spin the prize wheel</div>
+  </div>
+  <div class="jps" id="jps"></div>
+  <div class="ladder"><div class="steps" id="steps"></div>
+   <div class="lcap">Bonus upgrades: land another minnow or a chicken wing on a catch to move it up the ladder</div></div>
+  <div class="window"><div class="reels" id="reels"></div></div>
+  <div class="status">
+   <span class="pill" id="betPill">$10 a spin</span>
+   <span id="msg">Press spin. Good luck!</span>
+   <span class="respins" id="respins"><i></i><i></i><i></i></span>
+  </div>
+  <div class="panel">
+   <div class="meter"><small>Bank</small><b id="bal">$0.00</b></div>
+   <div class="meter"><small>Win</small><b id="win">$0.00</b></div>
+   <button class="spin" id="spin" aria-label="Spin">Spin</button>
+   <div class="meter"><small>Spins left</small><b id="left">0</b></div>
+   <div class="tools">
+    <button class="tool" id="turboBtn">Turbo</button>
+    <button class="tool" id="sndBtn">Sound</button>
+    <button class="tool" id="infoBtn">Info</button>
+   </div>
+  </div>
+  </div>
+ </div>
+ <button class="pad" id="pad" aria-label="Pickle's home. Tap to see the prizes"></button>
+ <p class="note">Play money only. Spins come from solving puzzles.</p>
+</div>
+
+<div class="ov" id="bannerOv"><div class="banner"><div class="t" id="bT"></div><div class="s" id="bS"></div></div></div>
+<div class="ov" id="prizeOv"><div class="card" id="prizeCard" style="text-align:center"></div></div>
+<div class="ov" id="infoOv"><div class="card" id="infoCard"></div></div>
+<div class="ov" id="outOv"><div class="card" style="text-align:center">
+ <h2 id="oT"></h2><p id="oS"></p>
+ <p class="btns"><a class="btn" href="./" id="oB"></a><button class="btn alt" id="oC">Stay here</button></p></div></div>
+<div class="ov" id="wheelOv"><div class="wheelbox"><div class="wtitle">Prize wheel!</div>
+ <div class="wwrap"><svg class="pointer" viewBox="0 0 40 50"><path d="M4 4 H36 L20 46Z" fill="#ffd23f" stroke="#5a2400" stroke-width="4" stroke-linejoin="round"/><path d="M10 9 H28 L20 30Z" fill="#fff6b0"/></svg>
+ <svg viewBox="-115 -115 230 230" id="wheelSvg"></svg><button class="hub" id="hub">Spin</button></div>
+ <div class="wres" id="wres"></div></div></div>
+<div class="coins" id="coins"></div>
+<script src="spins.js"></script><script src="slot-engine.js"></script><script src="slot.js"></script>
+</body></html>
