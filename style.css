@@ -133,3 +133,14 @@ dialog .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-t
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pc{display:none}}
 .inst{display:flex;align-items:center;gap:8px;background:var(--same);border-radius:18px;padding:10px 8px 10px 18px;margin-top:16px;font-size:15px;line-height:1.4}.inst p{flex:1}
 .write .plain,#pc{font:700 17px/1.4 Nunito,sans-serif;min-height:50px}#pc{width:100%;border:3px solid var(--line);border-radius:16px;padding:10px 16px;margin-top:16px;background:var(--cell);color:var(--ink);text-align:center}
+
+/* Christmas Eve and Christmas Day */
+.xmas{--bg:#ffe6ea;--org:#1f6e49;--deep:#a80f2c;--btn:#b5122f;--line:#e5b3bd;--soft:#7d2f45;--pink:#d3183f;--peer:#eef8f1;--same:#cfeeda;--sel:#ffd98a;
+--pipe:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='22' viewBox='0 0 30 22'%3E%3Cpath d='M-4 8C-2-1 16-3 25 5c8 7 5 15-3 15C8 21 2 17-4 8z' fill='%23e0243f'/%3E%3Cpath d='M1 8c7-5 15-4 21 2M5 13c6-4 12-3 16 1' fill='none' stroke='%23980f28' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M4 5c5-3 10-3 14-1' fill='none' stroke='%23ffb3bd' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
+.xmas .hero{background:linear-gradient(#46102f calc(var(--sa) + 2px),var(--org) 0);color:#fff8ee}.xmas .neck{background:var(--org)}
+.xmas .top,.xmas .box{color:#fff8ee}.xmas .box .g button{box-shadow:0 4px 0 #0f4a2e}.xmas .box .g button.no{background:#2f8f62;box-shadow:inset 0 3px 0 #17593a}
+.xmas .b:not(.alt),.xmas .pad button{box-shadow:0 4px 0 #6e0a1e}.xmas .pad.gem button{box-shadow:0 4px 0 var(--line)}.xmas .tools button.on{box-shadow:0 3px 0 #6e0a1e}
+.xmas .grid{box-shadow:0 0 0 4px var(--pink),0 8px 0 4px #980f28}.xmas .xw{background:#1f6e49}.xmas .xw.grid{box-shadow:0 0 0 4px #1f6e49,0 8px 0 4px #0f4a2e}.xmas .prl button::after{border-color:#14462e}
+.snow{position:absolute!important;inset:0!important;pointer-events:none;overflow:hidden}.snow i{position:absolute;top:-10px;width:var(--w);height:var(--w);border-radius:50%;background:#fff;opacity:.85;animation:snow linear infinite}
+@keyframes snow{to{transform:translate(18px,310px)}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}}

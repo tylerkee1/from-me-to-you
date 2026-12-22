@@ -8,6 +8,8 @@ const BET = 10;
 const HOMES = [[0, 'Cardboard box'], [1000, 'Cat Bed'], [5000, 'Cat Condo', "I'll buy you coffee"], [15000, 'Golden Palace', 'Dinner anywhere you want']], STAR_EVERY = 15000;
 
 /* ---------- art (original drawings) ---------- */
+const XMAS = isXmas((d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`)(new Date()));
+document.body.classList.toggle('xmas', XMAS);
 const OL = '#5a2e0e', OR = '#f39a3d', ORD = '#d9742a', CR = '#fff4e6';
 // Pickle: round head, big sparkly green eyes, pink nose, white chin, soft tabby stripes.
 const catHead = `
@@ -31,7 +33,7 @@ const catHead = `
  </g>
  <path d="M46 66 h8 q0 2 -4 5 q-4 -3 -4 -5z" fill="#f59aa5" stroke="${OL}" stroke-width="1.5" stroke-linejoin="round"/>
  <path d="M50 71 q-2.5 4.5 -6.5 2 M50 71 q2.5 4.5 6.5 2" stroke="${OL}" stroke-width="2" fill="none" stroke-linecap="round"/>
- <g stroke="#fff" stroke-width="1.3" opacity=".9"><path d="M34 72 L10 69"/><path d="M34 75 L11 78"/><path d="M66 72 L90 69"/><path d="M66 75 L89 78"/></g>`;
+ <g stroke="#fff" stroke-width="1.3" opacity=".9"><path d="M34 72 L10 69"/><path d="M34 75 L11 78"/><path d="M66 72 L90 69"/><path d="M66 75 L89 78"/></g>` + (XMAS ? XHAT : '');
 
 const heroSVG = `<svg viewBox="0 0 220 250" aria-hidden="true">
  <g class="tail">
@@ -144,6 +146,7 @@ const SYM = {
   <path d="M24 30 Q32 22 42 21" stroke="#ffe0b0" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
 };
 
+if (XMAS) Object.assign(SYM, { MOUSE: XA.ginger, GLOBE: XA.globe, TREE: XA.tree, YARN: XA.ornament, BELL: XA.bell, PAW: XA.cane });
 // Upgrade ladder art: Minnow -> Cat Bed -> Cat Condo -> Golden Palace (each one holds a fish).
 const fishMini = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})"><path d="M0 10 C 6 2, 20 2, 26 9 L 33 3 L 31 10 L 33 17 L 26 11 C 20 18, 6 18, 0 10Z" fill="url(#gFish)" stroke="#1f4e6b" stroke-width="2"/><circle cx="6" cy="9" r="1.8" fill="#111"/></g>`;
 const LV_ART = [
@@ -379,6 +382,7 @@ function animateReels(grid) {
 }
 
 const NAMES = { CAT: 'Pickles', MOUSE: 'Mice', GLOBE: 'Treat globes', TREE: 'Cat trees', BIRD: 'Cardinals', YARN: 'Yarn', BELL: 'Bells', PAW: 'Paws' };
+if (XMAS) Object.assign(NAMES, { MOUSE: 'Gingerbread', GLOBE: 'Snow globes', TREE: 'Christmas trees', YARN: 'Ornaments', PAW: 'Candy canes' });
 async function countUp(amount) {
  const steps = Math.min(40, 8 + Math.round(amount / bet()) * 2), dur = Math.min(2600, 300 + amount / bet() * 60) * T();
  const start = S.bal;
@@ -677,6 +681,6 @@ renderGrid([
  [{ sym: 'TREE' }, { sym: 'CAT' }, { sym: 'WING' }], [{ sym: 'BELL' }, { sym: 'MINNOW', v: 5 }, { sym: 'PAW' }],
  [{ sym: 'BIRD' }, { sym: 'MOUSE' }, { sym: 'GLOBE' }],
 ]);
-setTimeout(() => say("Hi, I'm Pickle!", 2200), 600);
+setTimeout(() => say(XMAS ? 'Merry Christmas!' : "Hi, I'm Pickle!", 2200), 600);
 setTimeout(arrive, 1100);
 }

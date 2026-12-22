@@ -11,9 +11,9 @@ const Sudoku = {
   mount(a, b, c) {
     const { p } = c; let sel = -1, notes = false, wrong = new Set();
     const G = el('div', p.g.map((_, i) => `<button data-i="${i}" class=""></button>`).join(''), 'grid sud'), cells = pad2(G), base = cells.map(x => x.className);
-    const P = el('div', '', 'pad'), T = el('div', '<button data-k="n">Notes</button><button data-k="e">Erase</button><button data-k="g">Gems</button>', 'tools');
+    const P = el('div', '', 'pad'), T = el('div', '<button data-k="n">Notes</button><button data-k="e">Erase</button><button data-k="g">' + (xm() ? 'Pictures' : 'Gems') + '</button>', 'tools');
     a.append(G); b.append(P, T);
-    const show = d => S.gem ? token(d) : d;
+    const X = xm(), pics = () => X ? !S.nox : S.gem, NM = X ? XNAME : TNAME, show = d => pics() ? (X ? XTOK[d] : token(d)) : d;
     const set = d => {
       if (c.locked || sel < 0 || p.g[sel]) return; const s = c.st;
       if (d && notes) { if (s.v[sel]) return; c.push(); s.n[sel] ^= 1 << d; }
@@ -26,14 +26,14 @@ const Sudoku = {
         const clash = v[i] && PEER[i].some(x => v[x] === v[i]);
         e.className = base[i] + (p.g[i] ? ' giv' : '') + (i === sel ? ' sel' : cur && v[i] === cur ? ' same' : sel >= 0 && PEER[sel].includes(i) ? ' peer' : '') + (clash || wrong.has(i) ? ' bad' : '');
         const h = v[i] ? show(v[i]) : n[i] ? '<i>' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<b>${n[i] & 1 << d ? show(d) : ''}</b>`).join('') + '</i>' : ''; if (e._h !== h) e.innerHTML = e._h = h;
-        e.ariaLabel = `Row ${(i / 9 | 0) + 1}, column ${i % 9 + 1}, ${v[i] ? (S.gem ? TNAME[v[i]] : v[i]) : 'empty'}`;
+        e.ariaLabel = `Row ${(i / 9 | 0) + 1}, column ${i % 9 + 1}, ${v[i] ? (pics() ? NM[v[i]] : v[i]) : 'empty'}`;
       });
-      P.className = 'pad' + (S.gem ? ' gem' : ''); P.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}" aria-label="${S.gem ? TNAME[d] : d}, ${Math.max(0, 9 - v.filter(x => x === d).length)} left" class="${v.filter(x => x === d).length > 8 ? 'full' : ''}">${show(d)}<small>${Math.max(0, 9 - v.filter(x => x === d).length)}</small></button>`).join('');
-      T.children[0].className = notes ? 'on' : ''; T.children[0].ariaPressed = notes; T.children[2].className = S.gem ? 'on' : '';
+      P.className = 'pad' + (pics() ? ' gem' : ''); P.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}" aria-label="${pics() ? NM[d] : d}, ${Math.max(0, 9 - v.filter(x => x === d).length)} left" class="${v.filter(x => x === d).length > 8 ? 'full' : ''}">${show(d)}<small>${Math.max(0, 9 - v.filter(x => x === d).length)}</small></button>`).join('');
+      T.children[0].className = notes ? 'on' : ''; T.children[0].ariaPressed = notes; T.children[2].className = pics() ? 'on' : '';
     };
     G.onclick = e => { const x = e.target.closest('button'); if (x) { sel = +x.dataset.i; draw(); } };
     P.onclick = e => { const x = e.target.closest('button'); if (x) sel < 0 ? toast('Pick a square first') : set(+x.dataset.d); };
-    T.onclick = e => { const k = e.target.dataset.k; if (k === 'n') { notes = !notes; draw(); } if (k === 'e') set(0); if (k === 'g') { S.gem = !S.gem; persist(); draw(); } };
+    T.onclick = e => { const k = e.target.dataset.k; if (k === 'n') { notes = !notes; draw(); } if (k === 'e') set(0); if (k === 'g') { X ? S.nox = !S.nox : S.gem = !S.gem; persist(); draw(); } };
     return {
       draw, key(e) {
         const m = { ArrowUp: -9, ArrowDown: 9, ArrowLeft: -1, ArrowRight: 1 }[e.key];
@@ -124,14 +124,14 @@ const Pearls = {
   rule: 'Place one pearl in every row, every column and every colored oyster bed. Pearls never touch, not even at the corners. Tap once for ×, twice for a pearl. Drag to mark several ×.',
   make: makePearls, init: p => ({ m: Array(p.n * p.n).fill(0) }), solved: p => { const m = Array(p.n * p.n).fill(0); p.sol.forEach((x, i) => m[i * p.n + x] = 2); return { m }; },
   mount(a, b, c) {
-    const { p } = c, n = p.n; let wrong = new Set(), s = -1, drag = false, cur = 0;
-    const G = el('div', p.reg.map((r, i) => { const e = (x, ok) => ok && p.reg[x] === r ? '.5px' : '2.5px'; return `<button data-i="${i}" style="background:${BEDS[r]};--bw:${e(i - n, i >= n)} ${e(i + 1, i % n < n - 1)} ${e(i + n, i < n * n - n)} ${e(i - 1, i % n)}"></button>`; }).join(''), 'grid prl'), cells = pad2(G); G.style.gridTemplateColumns = `repeat(${n},minmax(0,1fr))`; a.append(G);
+    const { p } = c, n = p.n, X = xm(), what = X ? 'ornament' : 'pearl', beds = X ? XBEDS : BEDS, face = skin(Pearls).art; let wrong = new Set(), s = -1, drag = false, cur = 0;
+    const G = el('div', p.reg.map((r, i) => { const e = (x, ok) => ok && p.reg[x] === r ? '.5px' : '2.5px'; return `<button data-i="${i}" style="background:${beds[r]};--bw:${e(i - n, i >= n)} ${e(i + 1, i % n < n - 1)} ${e(i + n, i < n * n - n)} ${e(i - 1, i % n)}"></button>`; }).join(''), 'grid prl'), cells = pad2(G); G.style.gridTemplateColumns = `repeat(${n},minmax(0,1fr))`; a.append(G);
     const P = el('p'); b.append(P);
     const draw = () => {
       const m = c.st.m, q = m.flatMap((x, i) => x === 2 ? [i] : []), Y = i => i / n | 0, X = i => i % n;
       const bad = new Set(q.filter(i => q.some(j => j !== i && (Y(i) === Y(j) || X(i) === X(j) || p.reg[i] === p.reg[j] || Math.abs(Y(i) - Y(j)) < 2 && Math.abs(X(i) - X(j)) < 2))));
-      cells.forEach((e, i) => { e.className = (m[i] === 1 ? 'x1' : '') + (bad.has(i) || wrong.has(i) ? ' bad' : ''); const h = m[i] === 2 ? Pearls.art : m[i] ? '×' : ''; if (e._h !== h) e.innerHTML = e._h = h; e.ariaLabel = `Row ${Y(i) + 1}, column ${X(i) + 1}, bed ${p.reg[i] + 1}, ${['empty', 'marked out', 'pearl'][m[i]]}`; });
-      P.textContent = `${q.length} of ${n} pearls placed`; return q.length === n && !bad.size;
+      cells.forEach((e, i) => { e.className = (m[i] === 1 ? 'x1' : '') + (bad.has(i) || wrong.has(i) ? ' bad' : ''); const h = m[i] === 2 ? face : m[i] ? '×' : ''; if (e._h !== h) e.innerHTML = e._h = h; e.ariaLabel = `Row ${Y(i) + 1}, column ${X(i) + 1}, bed ${p.reg[i] + 1}, ${['empty', 'marked out', what][m[i]]}`; });
+      P.textContent = `${q.length} of ${n} ${what}s placed`; return q.length === n && !bad.size;
     };
     const done = () => { wrong.clear(); c.save(); if (draw()) c.win(); };
     const tap = i => { if (c.locked) return; c.push(); c.st.m[i] = (c.st.m[i] + 1) % 3; if (c.st.m[i] === 2) ding(660); done(); };
@@ -153,7 +153,7 @@ const Box = {
   rule: 'Match everyone using the clues. Swipe through the clues at the bottom, and tap one to cross it off. In the grid, tap once for ×, twice for a gem. A gem crosses out the rest of its row and column. Use the tabs to compare any two groups.',
   side: true, make: makeBox, init: () => ({ m: {}, x: [] }), solved: p => { const m = {}; for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) for (let k = 0; k < p.n; k++) m[[a, p.P[a].indexOf(k), b, p.P[b].indexOf(k)]] = 2; return { m, x: [] }; },
   mount(a, b, c) {
-    const { p } = c, R = [...Array(p.n).keys()]; let col = 0, wrong = new Set();
+    const { p } = c, face = skin(Box).art, R = [...Array(p.n).keys()]; let col = 0, wrong = new Set();
     const key = (A, i, B, j) => String(A < B ? [A, i, B, j] : [B, j, A, i]), truth = k => { const [A, i, B, j] = k.split(','); return p.P[A][i] === p.P[B][j]; };
     const auto = (A, i, B, j) => R.some(k => k !== i && c.st.m[key(A, k, B, j)] === 2 || k !== j && c.st.m[key(A, i, B, k)] === 2);
     a.innerHTML = `<div class="tabs" role="group" aria-label="Columns">${p.cats.map((x, i) => `<button data-t="${i}">${x.l}</button>`).join('')}</div><table class="lg"></table>`;
@@ -164,14 +164,14 @@ const Box = {
     const draw = () => {
       a.querySelectorAll('.tabs button').forEach((x, i) => x.className = i === col ? 'on' : '');
       const f = document.activeElement?.dataset?.c;
-      a.lastChild.innerHTML = `<thead><tr><th></th>${p.cats[col].it.map(x => `<th><span>${x}</span></th>`).join('')}</tr></thead>` + [0, 1, 2, 3].filter(x => x !== col).map(B => `<tbody><tr class="cat"><th colspan="${p.n + 1}">${p.cats[B].l}</th></tr>` + p.cats[B].it.map((nm, j) => `<tr><th>${nm}</th>${R.map(i => { const k = key(col, i, B, j), v = c.st.m[k] || 0, au = v !== 2 && auto(col, i, B, j); return `<td><button data-c="${k}" class="${v === 2 ? 'yes' : au && !v ? 'auto' : ''}${wrong.has(k) ? ' bad' : ''}" aria-label="${p.cats[col].it[i]} and ${nm}: ${v === 2 ? 'match' : v || au ? 'no match' : 'unknown'}">${v === 2 ? Box.art : v || au ? '×' : ''}</button></td>`; }).join('')}</tr>`).join('') + '</tbody>').join('');
+      a.lastChild.innerHTML = `<thead><tr><th></th>${p.cats[col].it.map(x => `<th><span>${x}</span></th>`).join('')}</tr></thead>` + [0, 1, 2, 3].filter(x => x !== col).map(B => `<tbody><tr class="cat"><th colspan="${p.n + 1}">${p.cats[B].l}</th></tr>` + p.cats[B].it.map((nm, j) => `<tr><th>${nm}</th>${R.map(i => { const k = key(col, i, B, j), v = c.st.m[k] || 0, au = v !== 2 && auto(col, i, B, j); return `<td><button data-c="${k}" class="${v === 2 ? 'yes' : au && !v ? 'auto' : ''}${wrong.has(k) ? ' bad' : ''}" aria-label="${p.cats[col].it[i]} and ${nm}: ${v === 2 ? 'match' : v || au ? 'no match' : 'unknown'}">${v === 2 ? face : v || au ? '×' : ''}</button></td>`; }).join('')}</tr>`).join('') + '</tbody>').join('');
       for (const x of document.querySelectorAll('#B [data-x],.cbar [data-x]')) x.className = c.st.x.includes(+x.dataset.x) ? 'off' : ''; if (f) a.querySelector(`[data-c="${f}"]`)?.focus();
     };
     const done = () => {
       wrong.clear(); c.save(); draw(); const y = Object.keys(c.st.m).filter(k => k[0] === '0' && c.st.m[k] === 2);
       if (y.length === p.n * 3) y.every(truth) ? c.win() : toast('Everyone is matched, but something is off. Try Check.');
     };
-    a.onclick = e => { const x = e.target.closest('button'); if (!x) return; if (x.dataset.t) { col = +x.dataset.t; draw(); return; } if (c.locked) return; const k = x.dataset.c, [A, i, B, j] = k.split(',').map(Number), v = c.st.m[k] || 0; if (!v && auto(A, i, B, j)) return toast('Already ruled out by a gem'); c.push(); c.st.m[k] = (v + 1) % 3; if (c.st.m[k] === 2 && auto(A, i, B, j)) c.st.m[k] = 0; if (c.st.m[k] === 2) ding(600); done(); };
+    a.onclick = e => { const x = e.target.closest('button'); if (!x) return; if (x.dataset.t) { col = +x.dataset.t; draw(); return; } if (c.locked) return; const k = x.dataset.c, [A, i, B, j] = k.split(',').map(Number), v = c.st.m[k] || 0; if (!v && auto(A, i, B, j)) return toast(`Already ruled out by a ${xm() ? 'gift' : 'gem'}`); c.push(); c.st.m[k] = (v + 1) % 3; if (c.st.m[k] === 2 && auto(A, i, B, j)) c.st.m[k] = 0; if (c.st.m[k] === 2) ding(600); done(); };
     b.onclick = c.foot.onclick = cross;
     return {
       draw, check() { wrong = new Set(Object.keys(c.st.m).filter(k => c.st.m[k] && truth(k) !== (c.st.m[k] === 2))); const bad = [...wrong]; if (bad.length && !bad.some(k => k.split(',').includes(String(col)) && (k.split(',')[0] == col || k.split(',')[2] == col))) col = +bad[0][0]; draw(); return wrong.size; },
