@@ -38,22 +38,26 @@ const token = d => art(...TOKENS[d]);
 const put = (s, x, y, w, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${w / 100}) translate(-50 -50)">${s.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`;
 const ENVELOPE = open => `<svg class="art" viewBox="0 0 120 88" aria-hidden="true"><rect x="3" y="${open ? 30 : 8}" width="114" height="${open ? 55 : 76}" rx="8" fill="#ff9ccb"/>${open ? '<path d="M5 34L60 0 115 34Z" fill="#e557ae"/><rect x="16" y="12" width="88" height="56" rx="4" fill="#fffaf5"/><path d="M28 26h64M28 36h50" stroke="#e9a6cd" stroke-width="4" stroke-linecap="round"/><path d="M4 36L60 68 116 36V78q0 7-7 7H11q-7 0-7-7Z" fill="#ff9ccb"/><path d="M6 82L50 58M114 82L70 58" stroke="#e557ae" stroke-width="3"/>' : `<path d="M5 80L48 44M115 80L72 44" stroke="#e557ae" stroke-width="3"/><path d="M4 14Q5 8 11 8H109Q115 8 116 14L60 56Z" fill="#e557ae"/>${put(art('heart', '#d3183f'), 60, 50, 34)}`}</svg>`;
 
-// the cake: piped border, cherries, ruffled swags, and today's necklace across the front
+// today's necklace. "fresh" is the charm just won, which drops into place.
+function strand(done, y0, fresh) {
+  const at = t => [14 + 372 * t, y0 + 4 * 34 * t * (1 - t)]; let beads = '';
+  for (let i = 0; i <= 58; i++) { const [x, y] = at(i / 58); beads += i % 4 ? `<circle cx="${x}" cy="${y}" r="3.6" fill="#ffcf4a" stroke="#b86a10"/>` : put(art('pearl'), x, y, 10); }
+  return beads + GAMES.map((g, i) => { const [x, y] = at(.1 + i * .2), on = done.includes(g.id), hook = `<path d="M${x} ${y}v10" stroke="#b86a10" stroke-width="3"/>`, gap = `<circle cx="${x}" cy="${y + 29}" r="19" fill="#ffb77d" stroke="#a94c10" stroke-width="2.5" stroke-dasharray="5 5"/>`;
+    return on ? (g.id === fresh ? gap : '') + `<g class="${g.id === fresh ? 'drop' : ''}">${hook}<circle cx="${x}" cy="${y + 32}" r="27" fill="#fff3a8" opacity=".6"/>${put(g.art, x, y + 32, 46)}</g>` : hook + gap; }).join('');
+}
+// the cake: piped border, cherries, ruffled swags, and the necklace across the front
 function hero(done) {
   const X = []; for (let x = -800; x < 1200; x += 34) X.push(x);
   const swirl = x => `<g transform="translate(${x} 58)"><path d="M-30 16C-30-14-4-24 12-12 28 0 30 12 34 18Z" fill="#ff8a2b"/><path d="M-24 12C-20-8-4-14 8-6M-14 14C-10 0 0-4 10 4M-2 15C2 8 8 6 16 12" fill="none" stroke="#d9601a" stroke-width="3" stroke-linecap="round"/><path d="M-22 0C-14-14-2-17 8-13" fill="none" stroke="#ffc48a" stroke-width="3" stroke-linecap="round"/></g>`;
   const cherry = x => `<g transform="translate(${x} 33)"><path d="M0-14C4-30 16-36 30-34" fill="none" stroke="#7a1230" stroke-width="3" stroke-linecap="round"/><circle r="19" fill="#b80f33"/><path d="M18-6A19 19 0 1 1-12 15 24 24 0 0 0 18-6Z" fill="#7d0a2a"/><ellipse cx="-7" cy="-8" rx="6" ry="4" fill="#ffc2cd" transform="rotate(-35 -7 -8)"/></g>`;
   const shell = x => `<path d="M${x - 20} 82c2-12 22-15 33-5 10 9 6 20-4 20-17 1-24-4-29-15z" fill="#e557ae"/><path d="M${x - 14} 83c8-6 17-5 24 2M${x - 9} 89c7-4 13-3 17 1" fill="none" stroke="#b92f87" stroke-width="2.4" stroke-linecap="round"/><path d="M${x - 11} 77c6-4 12-4 17-1" fill="none" stroke="#ffb4e0" stroke-width="2.4" stroke-linecap="round"/>`;
   const pearl = (x, y, w) => put(art('pearl'), x, y, w);
-  let swag = '';
+  let swag = '', joints = '';
   for (let s = -800; s < 1200; s += 200) {
     let a = '', b = '';
-    for (let i = 0; i <= 25; i++) { const t = i / 25, x = s + 8 + 184 * t, y = 212 + 150 * t * (1 - t), l = 16 + 60 * t * (1 - t); a += `M${x} ${y}q7 ${l / 2} 0 ${l}`; b += `M${x + 3.6} ${y + 2}q5 ${l / 2} 0 ${l - 3}`; }
+    for (let i = 0; i <= 25; i++) { const t = i / 25, x = s + 8 + 184 * t, y = 152 + 90 * t * (1 - t), l = 12 + 44 * t * (1 - t); a += `M${x} ${y}q7 ${l / 2} 0 ${l}`; b += `M${x + 3.6} ${y + 2}q5 ${l / 2} 0 ${l - 3}`; }
     swag += `<path d="${b}" stroke="#a82a7b" stroke-width="5"/><path d="${a}" stroke="#ee6fbd" stroke-width="4.6"/>`;
+    joints += `<g transform="translate(${s} 152)"><circle cx="-8" r="11" fill="#d146a0"/><circle cx="8" r="11" fill="#e557ae"/></g>` + pearl(s, 154, 13);
   }
-  const joints = []; for (let s = -800; s <= 1200; s += 200) joints.push(`<g transform="translate(${s} 212)"><circle cx="-9" r="13" fill="#d146a0"/><circle cx="9" r="13" fill="#e557ae"/></g>` + pearl(s, 214, 15));
-  const at = t => [14 + 372 * t, 236 + 4 * 88 * t * (1 - t)]; let beads = '';
-  for (let i = 0; i <= 62; i++) { const [x, y] = at(i / 62); beads += i % 4 ? `<circle cx="${x}" cy="${y}" r="3.6" fill="#ffcf4a" stroke="#b86a10"/>` : pearl(x, y, 10); }
-  const charms = GAMES.map((g, i) => { const [x, y] = at(.1 + i * .2), on = done.includes(g.id); return `<path d="M${x} ${y}v14" stroke="#b86a10" stroke-width="3"/>` + (on ? `<circle cx="${x}" cy="${y + 38}" r="30" fill="#fff3a8" opacity=".55"/>` + put(g.art, x, y + 38, 50) : `<circle cx="${x}" cy="${y + 35}" r="20" fill="#ffb77d" stroke="#a94c10" stroke-width="2.5" stroke-dasharray="5 5"/>`); }).join('');
-  return `<svg viewBox="0 0 400 440" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Today's necklace has ${done.length} of 5 charms"><rect x="-800" width="2000" height="70" fill="#46102f"/>${X.filter((_, i) => i % 7 === 3).map(cherry).join('')}${X.map(swirl).join('')}${X.filter((_, i) => i % 3 === 0).map(x => pearl(x + 14, 47, 15)).join('')}${X.map(shell).join('')}<g fill="none" stroke-linecap="round">${swag}</g>${joints.join('')}${beads}${charms}<g transform="translate(0 336)">${X.map(shell).join('')}</g></svg>`;
+  return `<svg viewBox="0 0 400 286" role="img" aria-label="Today's necklace has ${done.length} of 5 charms"><g transform="translate(0 -20)"><rect x="-800" width="2000" height="70" fill="#46102f"/>${X.filter((_, i) => i % 7 === 3).map(cherry).join('')}${X.map(swirl).join('')}${X.filter((_, i) => i % 3 === 0).map(x => pearl(x + 14, 47, 15)).join('')}${X.map(shell).join('')}</g><g fill="none" stroke-linecap="round">${swag}</g>${joints}${strand(done, 170)}<g transform="translate(0 190)">${X.map(shell).join('')}</g></svg>`;
 }
