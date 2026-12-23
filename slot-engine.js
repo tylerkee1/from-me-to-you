@@ -50,12 +50,32 @@
   const MAX_LEVEL = LEVELS.length - 1;
 
   const JACKPOTS = { MINI: 10, MINOR: 25, MAJOR: 100, GRAND: 1000 };
-  // Minnow cash values (x total bet) or jackpot labels.
-  const FISH_TABLE = [
-    { v: 0.5, w: 300 }, { v: 1, w: 260 }, { v: 2, w: 170 }, { v: 3, w: 100 },
-    { v: 5, w: 75 }, { v: 8, w: 40 }, { v: 10, w: 28 }, { v: 15, w: 10 },
-    { jp: 'MINI', w: 12 }, { jp: 'MINOR', w: 5 }, { jp: 'MAJOR', w: 1.2 },
-  ];
+  // Base cash spans at most a factor of two, so adjacent tiers never invert.
+  const FISH_TABLE = [{v:1,w:1},{v:1.5,w:2},{v:2,w:1}];
+  const COINS = [['GRAND',0.0001],["MAJOR",0.005],["MINOR",0.05],["MINI",0.24]];
+  function finishPrizes(bs,rng){
+    if(bs.settled)return;
+    let floor=0;
+    for(let level=0;level<=MAX_LEVEL;level++){
+      let highest=floor;
+      for(const c of bs.cells){
+        if(!c||c.lvl!==level)continue;
+        if(level){
+          let x=rng();
+          for(const [name,chance] of COINS){
+            if((x-=chance)<0){
+              if(JACKPOTS[name]>=floor && JACKPOTS[name]>=cellWin(c))c.jp=name;
+              break;
+            }
+          }
+        }
+        c.award=Math.max(floor,cellWin(c));
+        highest=Math.max(highest,c.award);
+      }
+      floor=highest;
+    }
+    bs.settled=true;
+  }
   // Prize wheel: 2+ chicken wings on one spin. Outcomes are weighted like a real slot's wheel.
   const WHEEL = [
     { k: 'cash', v: 5, w: 30, label: '5×' },
@@ -87,11 +107,11 @@
   }
 
   function makeMinnow(rng, goldChance) {
-    if (rng() < goldChance) return { sym: 'MINNOW', gold: true, v: 10, lvl: 0 };
+    if (rng() < goldChance) return { sym: 'MINNOW', gold: true, v: 2, lvl: 0 };
     let x = rng() * FISH_TOTAL;
     for (const f of FISH_TABLE) {
       x -= f.w;
-      if (x < 0) return f.jp ? { sym: 'MINNOW', jp: f.jp, lvl: 0 } : { sym: 'MINNOW', v: f.v, lvl: 0 };
+      if (x < 0) return { sym: 'MINNOW', v: f.v, lvl: 0 };
     }
     return { sym: 'MINNOW', v: 1, lvl: 0 };
   }
@@ -173,7 +193,7 @@
     const spots = [];
     while (spots.length < n) { const i = (rng() * 15) | 0; if (!spots.includes(i)) spots.push(i); }
     spots.forEach((i, k) => {
-      const m = kind === 'gold' && !k ? { sym: 'MINNOW', gold: true, v: 10, lvl: 0 } : makeMinnow(rng, 0);
+      const m = kind === 'gold' && !k ? { sym: 'MINNOW', gold: true, v: 2, lvl: 0 } : makeMinnow(rng, 0);
       if (kind === 'super' && !m.jp) m.lvl = 1;
       grid[(i / 3) | 0][i % 3] = m;
     });
@@ -195,7 +215,7 @@
       const c = bs.cells[i], x = rng();
       if (!c) {
         if (!bs.goldSeen && x < B_GOLD) {
-          bs.cells[i] = { sym: 'MINNOW', gold: true, v: 10, lvl: 0 };
+          bs.cells[i] = { sym: 'MINNOW', gold: true, v: 2, lvl: 0 };
           bs.goldSeen = true; goldNow = true; land[i] = { sym: 'GOLD', act: 'gold' };
         } else if (x < B_GOLD + fishP) {
           bs.cells[i] = makeMinnow(rng, 0); land[i] = { sym: 'MINNOW', act: 'new' };
@@ -212,10 +232,11 @@
     bs.games += extra - 1; bs.total += extra; bs.played++;
     if (bs.cells.every(Boolean)) bs.grand = true;
     if (bs.games <= 0 || bs.grand) bs.done = true;
+    if(bs.done)finishPrizes(bs,rng);
     return { land, goldNow, extra };
   }
 
-  function cellWin(c) { return c.jp ? JACKPOTS[c.jp] : c.v * LEVELS[c.lvl].mult; }
+  function cellWin(c) { return c.award ?? (c.jp ? JACKPOTS[c.jp] : c.v * LEVELS[c.lvl].mult); }
 
   /** Final bonus payout in multiples of total bet. */
   function bonusTotal(bs) {
@@ -231,7 +252,7 @@
   }
 
   const api = {
-    REELS, ROWS, GAMES, PAY_SYMS, PAYS, LEVELS, MAX_LEVEL, JACKPOTS, FISH_TABLE, WHEEL,
+    REELS, ROWS, GAMES, PAY_SYMS, PAYS, LEVELS, MAX_LEVEL, JACKPOTS, FISH_TABLE, COINS, finishPrizes, WHEEL,
     spin, startBonus, startBonusSeeded, spinWheel, freeGame, bonusTotal, cellWin, evaluate, defaultRng,
     _tune: { WEIGHTS, P_MINNOW, P_WING },
   };

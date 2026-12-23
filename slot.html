@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet" crossorigin>
 <link rel="stylesheet" href="slot.css"></head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="glass" cx=".36" cy=".3" r=".75"><stop stop-color="#fcffff" stop-opacity=".6"/><stop offset=".7" stop-color="#abdbeb" stop-opacity=".4"/><stop offset="1" stop-color="#faffff"/></radialGradient>
  <linearGradient id="gFish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe9f7"/><stop offset=".55" stop-color="#8cc3e0"/><stop offset="1" stop-color="#4f8db3"/></linearGradient>
  <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset=".5" stop-color="#f7c948"/><stop offset="1" stop-color="#c88a00"/></linearGradient>
  <radialGradient id="gBell" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#f2b81d"/><stop offset="1" stop-color="#a86d00"/></radialGradient>
@@ -23,19 +23,18 @@
 
 <div class="rays"></div>
 <div class="wrap">
- <a class="home" href="./" aria-label="Back to the puzzles"><svg viewBox="0 0 24 24"><path d="M15 4L7 12l8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
  <div class="cab" id="cab">
   <div class="hero" id="hero"></div>
   <div class="bubble" id="bubble">Mrrp!</div>
   <div class="inner">
   <div class="marquee">
    <h1><small>Pickle's</small>Minnow <span>Madness</span></h1>
-   <div class="sub">3 minnows start the bonus · 2 chicken wings spin the prize wheel</div>
+   <div class="arttools"><button id="preview">▶ Preview finale</button><button id="choose">Icons</button></div>
   </div>
   <div class="jps" id="jps"></div>
   <div class="ladder"><div class="steps" id="steps"></div>
    <div class="lcap">Bonus upgrades: land another minnow or a chicken wing on a catch to move it up the ladder</div></div>
-  <div class="window"><div class="reels" id="reels"></div></div>
+  <div id="tally"></div><div class="window"><div class="reels" id="reels"></div></div>
   <div class="status">
    <span class="pill" id="betPill">$10 a spin</span>
    <span id="msg">Press spin. Good luck!</span>
@@ -46,7 +45,7 @@
    <div class="meter"><small>Win</small><b id="win">$0.00</b></div>
    <button class="spin" id="spin" aria-label="Spin">Spin</button>
    <div class="meter"><small>Spins left</small><b id="left">0</b></div>
-   <div class="tools">
+   <div class="tools"><a href="./" class="tool backGame">Home</a>
     <button class="tool" id="turboBtn">Turbo</button>
     <button class="tool" id="sndBtn">Sound</button>
     <button class="tool" id="infoBtn">Info</button>
@@ -69,5 +68,6 @@
  <svg viewBox="-115 -115 230 230" id="wheelSvg"></svg><button class="hub" id="hub">Spin</button></div>
  <div class="wres" id="wres"></div></div></div>
 <div class="coins" id="coins"></div>
+<dialog id="chooser"><header>Pick your icons<button id="cancelArt" aria-label="Cancel">×</button></header><div id="variants"></div><footer><button id="useArt">Use my icons</button></footer></dialog>
 <script src="bank.js"></script><script src="gen.js"></script><script src="xmas.js"></script><script src="spins.js"></script><script src="slot-engine.js"></script><script src="slot.js"></script>
 </body></html>
