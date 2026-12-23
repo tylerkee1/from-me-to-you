@@ -153,35 +153,4 @@ const Pearls = {
   }
 };
 
-const Box = {
-  id: 'box', name: 'Jewel Box', art: art('emerald', '#14a06a'), c: '#ff7d66', s: '#c44334', t: '#46102f', d: 'Logic: who had which?',
-  rule: 'Match everyone using the clues. Swipe through the clues at the bottom, and tap one to cross it off. In the grid, tap once for ×, twice for a gem. A gem crosses out the rest of its row and column. Use the tabs to compare any two groups.',
-  side: true, make: makeBox, init: () => ({ m: {}, x: [] }), solved: p => { const m = {}; for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) for (let k = 0; k < p.n; k++) m[[a, p.P[a].indexOf(k), b, p.P[b].indexOf(k)]] = 2; return { m, x: [] }; },
-  mount(a, b, c) {
-    const { p } = c, face = skin(Box).art, R = [...Array(p.n).keys()]; let col = 0, wrong = new Set();
-    const key = (A, i, B, j) => String(A < B ? [A, i, B, j] : [B, j, A, i]), truth = k => { const [A, i, B, j] = k.split(','); return p.P[A][i] === p.P[B][j]; };
-    const auto = (A, i, B, j) => R.some(k => k !== i && c.st.m[key(A, k, B, j)] === 2 || k !== j && c.st.m[key(A, i, B, k)] === 2);
-    a.innerHTML = `<div class="tabs" role="group" aria-label="Columns">${p.cats.map((x, i) => `<button data-t="${i}">${x.l}</button>`).join('')}</div><table class="lg"></table>`;
-    b.innerHTML = `<h2 style="font-size:24px">${p.title}</h2><p style="margin-top:6px">${p.intro}</p><ol class="hints">${p.clues.map((x, i) => `<li><button data-x="${i}">${x}</button></li>`).join('')}</ol><p class="rule" style="margin-top:8px">Tap a clue to cross it off.</p>`;
-    c.foot.innerHTML = `<div class="cbar"><button data-s="-1" aria-label="Previous clue">‹</button><div class="cs" tabindex="0" aria-label="Clues, swipe to browse">${p.clues.map((x, i) => `<div><button data-x="${i}"><small>Clue ${i + 1} of ${p.clues.length}</small>${x}</button></div>`).join('')}</div><button data-s="1" aria-label="Next clue">›</button></div>`;
-    const C = c.foot.querySelector('.cs');
-    const cross = e => { const s = e.target.closest('[data-s]'), x = e.target.closest('[data-x]'); if (s) return C.scrollBy({ left: s.dataset.s * C.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); if (!x || c.locked) return; const i = +x.dataset.x; c.st.x = c.st.x.includes(i) ? c.st.x.filter(y => y !== i) : [...c.st.x, i]; c.save(); draw(); };
-    const draw = () => {
-      a.querySelectorAll('.tabs button').forEach((x, i) => x.className = i === col ? 'on' : '');
-      const f = document.activeElement?.dataset?.c;
-      a.lastChild.innerHTML = `<thead><tr><th></th>${p.cats[col].it.map(x => `<th><span>${x}</span></th>`).join('')}</tr></thead>` + [0, 1, 2, 3].filter(x => x !== col).map(B => `<tbody><tr class="cat"><th colspan="${p.n + 1}">${p.cats[B].l}</th></tr>` + p.cats[B].it.map((nm, j) => `<tr><th>${nm}</th>${R.map(i => { const k = key(col, i, B, j), v = c.st.m[k] || 0, au = v !== 2 && auto(col, i, B, j); return `<td><button data-c="${k}" class="${v === 2 ? 'yes' : au && !v ? 'auto' : ''}${wrong.has(k) ? ' bad' : ''}" aria-label="${p.cats[col].it[i]} and ${nm}: ${v === 2 ? 'match' : v || au ? 'no match' : 'unknown'}">${v === 2 ? face : v || au ? '×' : ''}</button></td>`; }).join('')}</tr>`).join('') + '</tbody>').join('');
-      for (const x of document.querySelectorAll('#B [data-x],.cbar [data-x]')) x.className = c.st.x.includes(+x.dataset.x) ? 'off' : ''; if (f) a.querySelector(`[data-c="${f}"]`)?.focus();
-    };
-    const done = () => {
-      wrong.clear(); c.save(); draw(); const y = Object.keys(c.st.m).filter(k => k[0] === '0' && c.st.m[k] === 2);
-      if (y.length === p.n * 3) y.every(truth) ? c.win() : toast('Everyone is matched, but something is off. Try Check.');
-    };
-    a.onclick = e => { const x = e.target.closest('button'); if (!x) return; if (x.dataset.t) { col = +x.dataset.t; draw(); return; } if (c.locked) return; const k = x.dataset.c, [A, i, B, j] = k.split(',').map(Number), v = c.st.m[k] || 0; if (!v && auto(A, i, B, j)) return toast(`Already ruled out by a ${xm() ? 'gift' : 'gem'}`); c.push(); c.st.m[k] = (v + 1) % 3; if (c.st.m[k] === 2 && auto(A, i, B, j)) c.st.m[k] = 0; if (c.st.m[k] === 2) ding(600); done(); };
-    b.onclick = c.foot.onclick = cross;
-    return {
-      draw, check() { wrong = new Set(Object.keys(c.st.m).filter(k => c.st.m[k] && truth(k) !== (c.st.m[k] === 2))); const bad = [...wrong]; if (bad.length && !bad.some(k => k.split(',').includes(String(col)) && (k.split(',')[0] == col || k.split(',')[2] == col))) col = +bad[0][0]; draw(); return wrong.size; },
-      hint() { const o = Object.keys(Box.solved(p).m).filter(k => k[0] === '0' && c.st.m[k] !== 2); if (!o.length) return; const k = o[Math.random() * o.length | 0], [, i, B, j] = k.split(',').map(Number); c.push(); for (const r of R) { if (r !== i && c.st.m[key(0, r, B, j)] === 2) c.st.m[key(0, r, B, j)] = 0; if (r !== j && c.st.m[key(0, i, B, r)] === 2) c.st.m[key(0, i, B, r)] = 0; } c.st.m[k] = 2; col = 0; done(); }
-    };
-  }
-};
-const GAMES = [Sudoku, Search, Cross, Pearls, Box];
+const GAMES = [Sudoku, Search, Cross, Pearls, Merge];

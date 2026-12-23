@@ -9,7 +9,8 @@ const clock = t => `${t / 60 | 0}:${String(t % 60).padStart(2, '0')}`;
 let S = { days: {}, read: {} }; try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { }
 let day = today(), was = day, cur = null, cloud = null, notes = {}, noteState = 'wait', owner = !!conn(), file = null;
 const persist = () => { for (const d in S.days) if (d < plus(today(), -31)) for (const g in S.days[d]) delete S.days[d][g].st; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } cloud?.(); };
-const rec = (d, g) => S.days[d]?.[g], doneOn = d => GAMES.filter(g => rec(d, g.id)?.done).map(g => g.id);
+// Treasure Merge took Jewel Box's place on Dec 23, 2026, so a day's old Jewel Box win still counts as its fifth game.
+const rec = (d, g) => { const D = S.days[d]; return g === 'merge' && D?.box?.done && !D.merge?.done ? D.box : D?.[g]; }, doneOn = d => GAMES.filter(g => rec(d, g.id)?.done).map(g => g.id);
 const onTime = d => GAMES.some(g => rec(d, g.id)?.done === d);
 // Every fifth day of a streak earns a spare pearl (two at most). A missed day uses one up instead of ending the streak.
 function streaks() {
@@ -75,7 +76,7 @@ const drawNote = () => { const s = $('#noteslot'); if (s) s.innerHTML = noteCard
 const HARD = d => hardDay(d) ? 'hard' : 'medium';
 function play(g) {
   document.body.classList.toggle('xmas', xm()); g = skin(g);
-  let r = (S.days[day] ||= {})[g.id]; const p = g.make(day), D = day; r ||= S.days[day][g.id] = { t: 0, h: 0 };
+  S.days[day] ||= {}; let r = rec(day, g.id); const p = g.make(day), D = day; r ||= S.days[day][g.id] = { t: 0, h: 0 };
   const stack = [];
   const c = {
     p, foot: el('div', '', 'foot'), locked: !!r.done, st: r.done ? g.solved(p) : r.st || g.init(p),
@@ -91,8 +92,8 @@ function play(g) {
       }, 450); bar(); face();
     }
   };
-  const tip = ['sudoku', 'pearls', 'box'].includes(g.id) ? ` ${D === today() ? 'Today' : nice(D)} is ${HARD(D)}.` : '';
-  const bar = () => { $('#tools').innerHTML = (c.locked ? '' : (g.id === 'search' ? '' : '<button data-k="u">Undo</button><button data-k="c">Check</button>') + '<button data-k="h">Hint</button>') + (g.side ? '<button data-k="l" class="lst">All clues</button>' : ''); };
+  const tip = ['sudoku', 'pearls', 'merge'].includes(g.id) ? ` ${D === today() ? 'Today' : nice(D)} is ${HARD(D)}.` : '';
+  const bar = () => { $('#tools').innerHTML = (c.locked ? '' : (g.id === 'search' ? '' : '<button data-k="u">Undo</button><button data-k="c">Check</button>') + '<button data-k="h">Hint</button>' + (g.id === 'merge' ? '<button data-k="r">Start over</button>' : '')) + (g.side ? '<button data-k="l" class="lst">All clues</button>' : ''); };
   const face = () => { $('#tm').textContent = S.noclock ? 'Pause' : clock(r.t); $('#tm').hidden = c.locked && S.noclock; };
   app.innerHTML = `<header class="top"><div class="wrap"><button id="bk" class="rnd" aria-label="Back to all games">${BACK}</button><h1>${g.name}</h1><button id="tm" aria-label="Timer. Tap to pause"></button><button id="hp" class="rnd" aria-label="How to play">?</button></div></header><div class="edge"></div>
   <div class="wrap play g-${g.id}"><div id="A"></div><div id="shade"></div><div id="B" class="side ${g.side ? 'sheet' : ''}"></div><div class="dock"><div class="tools" id="tools"></div></div></div>`;
@@ -108,7 +109,8 @@ function play(g) {
   $('#tools').onclick = e => {
     const k = e.target.dataset.k; if (k === 'l') return sheet(true); if (!k || c.locked) return;
     if (k === 'u') { if (stack.length) { c.st = JSON.parse(stack.pop()); c.save(); m.draw(); } else toast('Nothing to undo'); }
-    if (k === 'c') { const n = m.check(); toast(n ? `${n} ${n > 1 ? 'spots need' : 'spot needs'} another look` : 'Looking good so far!'); }
+    if (k === 'c') { const n = m.check(); if (n != null) toast(n ? `${n} ${n > 1 ? 'spots need' : 'spot needs'} another look` : 'Looking good so far!'); }
+    if (k === 'r') { c.push(); c.st = g.init(p); c.save(); m.draw(); toast('Back to the start. Undo returns you.'); }
     if (k === 'h') { r.h++; m.hint(); persist(); }
   };
 }

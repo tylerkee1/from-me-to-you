@@ -229,7 +229,7 @@ const XGAMES = {
   search: { name: 'Santa Search', art: XA.stocking, c: '#1f7a50', s: '#0f4a2e', t: '#fff' },
   cross: { name: 'Merry-Cross', art: XA.star, c: '#ffc44d', s: '#c0821a', t: '#46102f', d: 'Carols, cookies and Christmas movies' },
   pearls: { name: 'Tree Trimmer', art: XA.ornament, c: '#23746b', s: '#124842', d: 'Logic: one ornament in every patch', rule: 'Hang one ornament in every row, every column and every colored patch. Ornaments never touch, not even at the corners. Tap once for ×, twice for an ornament. Drag to mark several ×.' },
-  box: { name: 'Gift Box', art: XA.gift, c: '#ff97a6', s: '#c4566a', d: 'Logic: a Christmas mystery', rule: 'Match everyone using the clues. Swipe through the clues at the bottom, and tap one to cross it off. In the grid, tap once for ×, twice for a gift. A gift crosses out the rest of its row and column. Use the tabs to compare any two groups.' },
+  merge: { name: 'Jolly Merge', art: XA.tree, c: '#ff97a6', s: '#c4566a', d: 'Combine trimmings into a Christmas tree', rule: 'Drag a piece onto a matching one right beside it. The two become the next trimming up. Pieces cannot jump over gaps. Keep going until only the Christmas tree is left.' },
 };
 const skin = g => xm() ? { ...g, ...XGAMES[g.id] } : g;
 const XHUES = { '#ff8a2b': '#fff8ee', '#d9601a': '#dcc4b4', '#ffc48a': '#ffffff', '#e557ae': '#e0243f', '#b92f87': '#980f28', '#ffb4e0': '#ffb3bd', '#a82a7b': '#d3183f', '#ee6fbd': '#ffffff', '#d146a0': '#c8162f', '#ffb77d': '#2f8f62', '#a94c10': '#d5f0e0', '#b86a10': '#8a5a06' };
