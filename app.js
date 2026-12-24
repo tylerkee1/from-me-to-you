@@ -92,7 +92,7 @@ function play(g) {
       }, 450); bar(); face();
     }
   };
-  const tip = ['sudoku', 'pearls', 'merge'].includes(g.id) ? ` ${D === today() ? 'Today' : nice(D)} is ${HARD(D)}.` : '';
+  const tip = ['sudoku', 'pearls', 'merge'].includes(g.id) ? ` ${D === today() ? 'Today' : nice(D)} is ${g.id === 'sudoku' ? hardDay(D) ? 'medium' : 'easy' : HARD(D)}.` : '';
   const bar = () => { $('#tools').innerHTML = (c.locked ? '' : (g.id === 'search' ? '' : '<button data-k="u">Undo</button><button data-k="c">Check</button>') + '<button data-k="h">Hint</button>' + (g.id === 'merge' ? '<button data-k="r">Start over</button>' : '')) + (g.side ? '<button data-k="l" class="lst">All clues</button>' : ''); };
   const face = () => { $('#tm').textContent = S.noclock ? 'Pause' : clock(r.t); $('#tm').hidden = c.locked && S.noclock; };
   app.innerHTML = `<header class="top"><div class="wrap"><button id="bk" class="rnd" aria-label="Back to all games">${BACK}</button><h1>${g.name}</h1><button id="tm" aria-label="Timer. Tap to pause"></button><button id="hp" class="rnd" aria-label="How to play">?</button></div></header><div class="edge"></div>

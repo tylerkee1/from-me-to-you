@@ -10,6 +10,9 @@ const Sudoku = {
   make: makeSudoku, init: p => ({ v: p.g.slice(), n: Array(81).fill(0) }), solved: p => ({ v: p.sol.slice(), n: Array(81).fill(0) }),
   mount(a, b, c) {
     const { p } = c; let sel = -1, notes = false, wrong = new Set();
+    // boards saved before a day got extra starting numbers pick them up here
+    p.g.forEach((d, i) => { if (d && c.st.v[i] !== d) { c.st.v[i] = d; for (const x of PEER[i]) c.st.n[x] &= ~(1 << d); } if (d) c.st.n[i] = 0; });
+    if (!c.locked && c.st.v.every((x, i) => x === p.sol[i])) setTimeout(() => c.win());
     const G = el('div', p.g.map((_, i) => `<button data-i="${i}" class=""></button>`).join(''), 'grid sud'), cells = pad2(G), base = cells.map(x => x.className);
     const P = el('div', '', 'pad'), T = el('div', '<button data-k="n">Notes</button><button data-k="e">Erase</button><button data-k="g">' + (xm() ? 'Pictures' : 'Gems') + '</button>', 'tools');
     a.append(G); b.append(P, T);

@@ -47,7 +47,7 @@ function fullGrid(r) {
   };
   go(); return g;
 }
-function makeSudoku(d) {
+function sudokuBase(d) {
   const lv = hardDay(d) ? 3 : 2; let out;
   for (let t = 0; t < 30; t++) {
     const r = rng('sud' + d + t), sol = fullGrid(r), g = sol.slice(); let n = 81;
@@ -55,6 +55,16 @@ function makeSudoku(d) {
     out = { g, sol, lv }; if (!logicSolve(g, lv - 1)) return out;
   }
   return out;
+}
+
+// the day's board with extra numbers filled in, always solvable by simple elimination
+function makeSudoku(d) {
+  const { g, sol } = sudokuBase(d), r = rng('sudeasy' + d), want = hardDay(d) ? 34 : 38; let n = g.filter(Boolean).length;
+  while (n < want || !logicSolve(g, 1)) { // the emptiest neighbourhoods get help first
+    const o = shuf([...Array(81).keys()].filter(i => !g[i]), r), k = i => PEER[i].filter(x => g[x]).length;
+    const i = o.reduce((a, b) => k(b) < k(a) ? b : a); g[i] = sol[i]; n++;
+  }
+  return { g, sol };
 }
 
 /* pearl diver: one pearl per row, column and bed, none touching */
