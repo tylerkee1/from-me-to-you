@@ -56,11 +56,13 @@
   function finishPrizes(bs,rng){
     if(bs.settled)return;
     let floor=0;
+    const best=bs.major?bs.cells.reduce((a,c)=>c&&c.lvl>(a?a.lvl:0)?c:a,null):null; // a gift bonus: the top catch holds a Major
     for(let level=0;level<=MAX_LEVEL;level++){
       let highest=floor;
       for(const c of bs.cells){
         if(!c||c.lvl!==level)continue;
-        if(level){
+        if(c===best && JACKPOTS.MAJOR>=floor)c.jp='MAJOR';
+        else if(level){
           let x=rng();
           for(const [name,chance] of COINS){
             if((x-=chance)<0){
@@ -225,6 +227,10 @@
         c.lvl++;
         land[i] = { sym: rng() < 0.5 ? 'MINNOW' : 'WING', act: 'upgrade', lvl: c.lvl };
       }
+    }
+    if (bs.major && bs.played >= 2 && !bs.cells.some(c => c && c.lvl)) { // a gift bonus always gets at least one upgrade
+      const i = bs.cells.findIndex((c, j) => c && !land[j]);
+      if (i >= 0) { bs.cells[i].lvl++; land[i] = { sym: 'WING', act: 'upgrade', lvl: 1 }; }
     }
     if (goldNow) goldAll(bs);
     // Every new minnow that lands adds one more free game.

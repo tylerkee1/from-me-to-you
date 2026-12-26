@@ -408,14 +408,23 @@ async function payout(amount) {
 }
 
 /* ---------- spin ---------- */
+// One-day surprise: with all five puzzles solved that day, the very last spin starts a bonus holding a Major coin. Happens once.
+const GIFT = '2026-12-26';
+function giftNow() {
+ const d = new Date(), z = n => String(n).padStart(2, '0');
+ if (S.gifted === GIFT || `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}` !== GIFT) return false;
+ if (wonToday() < 5 || have().spins !== 1) return false;
+ S.gifted = GIFT; return true;
+}
+function giftSpin() { let r; do r = E.spin(); while (r.minnows !== 3 || r.gold || r.wheel); return r; }
 async function spin() {
  if (busy) return;
  if (!have().spins) return outOfSpins();
  busy = true; audio(); sfx.press(); $('#spin').disabled = true;
- const res = E.spin(), win = res.pay * bet();
+ const gift = giftNow(), res = gift ? giftSpin() : E.spin(), win = res.pay * bet();
  S.used++; S.stats.spins++; S.owed += win;
  if (res.wheel) S.next.push({ t: 'wheel', oi: E.spinWheel() });
- if (res.trigger) S.next.push({ t: 'bonus', bs: E.startBonus(res.grid) });
+ if (res.trigger) S.next.push({ t: 'bonus', bs: Object.assign(E.startBonus(res.grid), gift && { major: true }) });
  save();
  $('#win').textContent = fmt(0); renderMeters(); msg('Spinning…');
  await animateReels(res.grid);

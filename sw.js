@@ -1,5 +1,5 @@
 // Makes the games work offline. Change VERSION whenever any file below changes, or phones keep the old one.
-const VERSION = 'fmty-9', FONTS = 'fmty-fonts', NOTES = 'fmty-notes';
+const VERSION = 'fmty-10', FONTS = 'fmty-fonts', NOTES = 'fmty-notes';
 const FILES = ['./', 'style.css', 'bank.js', 'xmas.js', 'fling.js', 'fling.webp', 'fling.m4a', 'gen.js', 'art.js', 'merge.js', 'games.js', 'vault.js', 'app.js', 'spins.js', 'slot.html', 'slot.css', 'slot-pickle.png', 'slot-home.png', 'slot-engine.js', 'slot.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 addEventListener('install', e => { skipWaiting(); e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); });
 addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('fmty-') && ![VERSION, FONTS, NOTES].includes(x)).map(x => caches.delete(x)))).then(() => clients.claim())));
