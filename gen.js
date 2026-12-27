@@ -151,8 +151,8 @@ function makeBox(d) {
 /* word search */
 const TH = ['disney', 'gems', 'muppets', 'shells', 'sweets'];
 function searchWords(d) {
-  const X = isXmas(d), N = dnum(d), k = X ? 'xmas' : TH[N % 5], src = X ? [] : BANK[k].filter(e => e.w.length > 3 && e.w.length < 12);
-  const w = X ? xmasWords(d).search : deal(src, Math.floor(N / 5), 15, 'ws' + k), out = [];
+  const X = isXmas(d), N = dnum(d), k = X ? 'xmas' : dccSearch(d) ? 'dcc' : TH[N % 5], src = X ? [] : BANK[k].filter(e => e.w.length > 3 && e.w.length < 12);
+  const w = X ? xmasWords(d).search : deal(src, Math.floor(N / (k === 'dcc' ? 7 : 5)), 15, 'ws' + k), out = [];
   for (const e of w) if (!out.some(o => o.w.includes(e.w) || e.w.includes(o.w)) && out.length < 13) out.push(e);
   return { k, out };
 }
@@ -182,7 +182,8 @@ function makeCross(d) {
   const N = dnum(d), used = new Set(searchWords(d).out.map(e => e.w)), n = 12;
   const pool = []; // an even deal from every topic each day
   if (isXmas(d)) { const x = xmasWords(d); pool.push(...x.mv.flat(), ...x.gen.slice(0, 20)); } else for (const k of TH) pool.push(...deal(BANK[k].filter(e => e.w.length > 2 && e.w.length < 12), N, 10, 'xw' + k));
-  const list = pool.filter(e => !used.has(e.w)); let best = null;
+  const own = isDcc(d) ? deal(BANK.dcc, N, 10, 'xwdcc').filter(e => !used.has(e.w)) : []; own.forEach(e => used.add(e.w)); // Dungeon Crawler Carl clues
+  const list = [...own, ...pool.filter(e => !used.has(e.w))]; let best = null;
   for (let t = 0; t < (isXmas(d) ? 160 : 60); t++) {
     const r = rng('xwg' + d + t), g = Array(n * n).fill(''), pl = []; let cross = 0;
     const fit = (w, y, x, dn) => {
@@ -198,7 +199,7 @@ function makeCross(d) {
       for (let i = 0; i < n * n; i++) if (g[i]) for (let j = 0; j < e.w.length; j++) if (e.w[j] === g[i]) for (const dn of [true, false]) { const y = (i / n | 0) - (dn ? j : 0), x = i % n - (dn ? 0 : j), h = fit(e.w, y, x, dn); if (h) { const s = h * 10 + r() * 6; if (s > bs) { bs = s; b = [y, x, dn, h]; } } }
       if (!b) return true; put(e, b[0], b[1], b[2]); cross += b[3]; return false;
     });
-    const s = pl.length * 5 + cross * 3 + g.filter(Boolean).length * .3 + (isXmas(d) ? 14 * new Set(pl.map(p => p.mv).filter(Boolean)).size : 0); if (!best || s > best.s) best = { s, g, pl };
+    const s = pl.length * 5 + cross * 3 + g.filter(Boolean).length * .3 + 12 * Math.min(4, pl.filter(p => p.k === 'dcc').length) + (isXmas(d) ? 14 * new Set(pl.map(p => p.mv).filter(Boolean)).size : 0); if (!best || s > best.s) best = { s, g, pl };
   }
   let y0 = n, x0 = n, y1 = 0, x1 = 0; best.g.forEach((c, i) => { if (c) { const y = i / n | 0, x = i % n; y0 = Math.min(y0, y); y1 = Math.max(y1, y); x0 = Math.min(x0, x); x1 = Math.max(x1, x); } });
   const h = y1 - y0 + 1, w = x1 - x0 + 1, g = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) g.push(best.g[(y + y0) * n + x + x0]);
